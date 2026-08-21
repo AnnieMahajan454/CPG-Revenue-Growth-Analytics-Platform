@@ -40,9 +40,9 @@ PALETTE = {
     'neutral_bg':   '#f4f6fa',
 }
 
-GITHUB_URL = 'https://github.com/Li-Shen-Clark/pricing-promotion-decision-engine'
-AUTHOR_NAME = 'Li Shen'
-AUTHOR_AFFILIATION = 'Pricing Analytics & Healthcare Product Strategy'
+GITHUB_URL = 'https://github.com/AnnieMahajan454/CPG-Revenue-Growth-Analytics-Platform'
+AUTHOR_NAME = 'Annie Mahajan'
+AUTHOR_AFFILIATION = 'Data Science Student'
 
 SIDEBAR_PAGES = [
     ('app.py', 'Overview'),
