@@ -2,7 +2,7 @@
 
 A practical pricing and promotion optimization tool for consumer goods. This project analyzes retail scanner data to recommend which prices and promotions are worth testing, designed to be understandable and actually useful for decision-making.
 
-**Live app:** https://pricing-promotion-decision-engine.streamlit.app/
+**Live app:** [https://pricing-promotion-decision-engine.streamlit.app/](https://cpg-revenue-growth-analytics-platform.streamlit.app/)
 
 **Tech stack:** Python, Streamlit, pandas, scikit-learn, scipy
 
