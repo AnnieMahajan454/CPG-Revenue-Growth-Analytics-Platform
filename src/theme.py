@@ -46,12 +46,8 @@ AUTHOR_AFFILIATION = 'Data Science Student'
 
 SIDEBAR_PAGES = [
     ('app.py', 'Overview'),
-    ('pages/0_Product_Brief.py', 'Product Brief'),
-    ('pages/1_Evidence.py', 'Evidence'),
-    ('pages/2_Simulate.py', 'Simulate'),
     ('pages/3_Optimize.py', 'Optimize'),
     ('pages/4_Validate.py', 'Validate'),
-    ('pages/5_Boundaries.py', 'Boundaries'),
     ('pages/6_Upload.py', 'Upload'),
 ]
 
