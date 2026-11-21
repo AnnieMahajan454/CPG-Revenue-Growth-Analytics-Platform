@@ -1,0 +1,6 @@
+# Scripts and SQL run inside Linux containers: always check out with LF endings.
+*.sh   text eol=lf
+*.sql  text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+docker/Dockerfile text eol=lf
