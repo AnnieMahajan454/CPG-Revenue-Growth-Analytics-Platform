@@ -1,0 +1,5 @@
+# Only requirements-pipeline.txt is copied into the image; the project is
+# bind-mounted at runtime. Keep the build context small.
+*
+!requirements-pipeline.txt
+!wheels/
