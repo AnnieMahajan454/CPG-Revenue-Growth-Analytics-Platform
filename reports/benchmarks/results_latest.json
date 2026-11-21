@@ -1,0 +1,159 @@
+{
+  "generated_at": "2026-11-21T05:05:56+00:00",
+  "machine": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "python": "3.11.11",
+    "cpus": 12,
+    "memory_gb": 7.6
+  },
+  "spark": {
+    "master": "local[*]",
+    "driver_memory": "3g"
+  },
+  "legacy": {
+    "label": "legacy: load_panel + to_parquet",
+    "cmd": "/home/airflow/.local/bin/python -c \nimport json, sys, time\nfrom pathlib import Path\nfrom src.data import load_panel\nt = time.perf_counter()\npanel = load_panel(Path(sys.argv[2]))\nload_s = time.perf_counter() - t\nout = Path(sys.argv[1]); out.parent.mkdir(parents=True, exist_ok=True)\npanel.to_parquet(out, index=False)\nprint(json.dumps({'rows': len(panel), 'load_panel_seconds': round(load_s, 2),\n                  'revenue': float(panel['revenue'].astype('float64').sum()),\n                  'upcs': int(panel['UPC'].nunique()), 'stores': int(panel['STORE'].nunique()),\n                  'weeks': int(panel['WEEK'].nunique())}))\n /data/bench/legacy/sku_store_week_panel.parquet /data/bench/raw",
+    "seconds": 18.15,
+    "peak_pss_mb": 1535.2,
+    "exit_code": 0,
+    "stdout_tail": "{\"rows\": 4654156, \"load_panel_seconds\": 11.8, \"revenue\": 251632902.1833213, \"upcs\": 486, \"stores\": 93, \"weeks\": 366}\n",
+    "result": {
+      "rows": 4654156,
+      "load_panel_seconds": 11.8,
+      "revenue": 251632902.1833213,
+      "upcs": 486,
+      "stores": 93,
+      "weeks": 366
+    }
+  },
+  "full": {
+    "steps": [
+      {
+        "label": "full: bronze",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage bronze --run-id bench-full-bronze",
+        "seconds": 43.51,
+        "peak_pss_mb": 3674.0,
+        "exit_code": 0,
+        "stdout_tail": "Setting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/11/21 05:06:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:06:20,887 | INFO    | run=bench-full-bronze | pipeline | stage bronze: start\n2026-11-21 05:06:29,199 | INFO    | run=bench-full-bronze | pipeline.bronze.ingest | bronze products: ingested /data/bench/full/landing/upccer.csv -> batch affa589f080ab18a (490 rows, 8.23s)\n2026-11-21 05:06:57,059 | INFO    | run=bench-full-bronze | pipeline.bronze.ingest | bronze sales: ingested /data/bench/full/landing/wcer.csv -> batch a204106f6dff8a6c (6,602,582 rows, 27.39s)\n2026-11-21 05:06:57,063 | INFO    | run=bench-full-bronze | pipeline | stage bronze: success in 36.2s\n"
+      },
+      {
+        "label": "full: silver",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage silver --run-id bench-full-silver",
+        "seconds": 118.38,
+        "peak_pss_mb": 3852.4,
+        "exit_code": 0,
+        "stdout_tail": "ting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/11/21 05:07:03 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:07:06,386 | INFO    | run=bench-full-silver | pipeline | stage silver: start\n2026-11-21 05:07:18,245 | INFO    | run=bench-full-silver | pipeline.quality.report | DQ report written: /data/bench/full/reports/products_latest.json (status=passed)\n2026-11-21 05:07:19,510 | INFO    | run=bench-full-silver | pipeline.silver.products | silver products: 490 products after merge (0 rejected)\n2026-11-21 05:07:19,515 | INFO    | run=bench-full-silver | pipeline.silver.sales | silver sales: processing 1 new batch(es): ['a204106f6dff8a6c']\n26/11/21 05:07:20 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.\n2026-11-21 05:08:34,056 | INFO    | run=bench-full-silver | pipeline.quality.report | DQ report written: /data/bench/full/reports/sales_latest.json (status=passed)\n2026-11-21 05:08:55,998 | INFO    | run=bench-full-silver | pipeline.silver.sales | silver sales: 6,602,582 in, 4,654,156 valid, 1,948,426 rejected, 0 dupes, years [1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997] (96.5s)\n2026-11-21 05:08:56,003 | INFO    | run=bench-full-silver | pipeline | stage silver: success in 109.6s\n"
+      },
+      {
+        "label": "full: gold",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage gold --run-id bench-full-gold",
+        "seconds": 32.88,
+        "peak_pss_mb": 2792.2,
+        "exit_code": 0,
+        "stdout_tail": "Setting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/11/21 05:09:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:09:04,681 | INFO    | run=bench-full-gold | pipeline | stage gold: start\n2026-11-21 05:09:29,210 | INFO    | run=bench-full-gold | pipeline.gold.build | gold: rebuilt dims and fact years [1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997] (23.9s)\n2026-11-21 05:09:29,215 | INFO    | run=bench-full-gold | pipeline | stage gold: success in 24.5s\n"
+      }
+    ],
+    "total_seconds": 194.77
+  },
+  "incremental": {
+    "initial": [
+      {
+        "label": "initial weeks 1-300: bronze",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage bronze --run-id bench-initial weeks 1-300-bronze",
+        "seconds": 34.51,
+        "peak_pss_mb": 3561.0,
+        "exit_code": 0,
+        "stdout_tail": "Setting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/11/21 05:09:48 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:09:49,958 | INFO    | run=bench-initial weeks 1-300-bronze | pipeline | stage bronze: start\n2026-11-21 05:09:58,555 | INFO    | run=bench-initial weeks 1-300-bronze | pipeline.bronze.ingest | bronze products: ingested /data/bench/incremental/landing/upccer.csv -> batch affa589f080ab18a (490 rows, 8.54s)\n2026-11-21 05:10:17,957 | INFO    | run=bench-initial weeks 1-300-bronze | pipeline.bronze.ingest | bronze sales: ingested /data/bench/incremental/landing/wcer_weeks_001_300.csv -> batch c4ba87cc6f86ce05 (4,920,307 rows, 19.03s)\n2026-11-21 05:10:17,961 | INFO    | run=bench-initial weeks 1-300-bronze | pipeline | stage bronze: success in 28.0s\n"
+      },
+      {
+        "label": "initial weeks 1-300: silver",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage silver --run-id bench-initial weeks 1-300-silver",
+        "seconds": 94.89,
+        "peak_pss_mb": 3851.8,
+        "exit_code": 0,
+        "stdout_tail": "tLogLevel(newLevel).\n26/11/21 05:10:22 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:10:24,038 | INFO    | run=bench-initial weeks 1-300-silver | pipeline | stage silver: start\n2026-11-21 05:10:36,809 | INFO    | run=bench-initial weeks 1-300-silver | pipeline.quality.report | DQ report written: /data/bench/incremental/reports/products_latest.json (status=passed)\n2026-11-21 05:10:38,280 | INFO    | run=bench-initial weeks 1-300-silver | pipeline.silver.products | silver products: 490 products after merge (0 rejected)\n2026-11-21 05:10:38,285 | INFO    | run=bench-initial weeks 1-300-silver | pipeline.silver.sales | silver sales: processing 1 new batch(es): ['c4ba87cc6f86ce05']\n26/11/21 05:10:39 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.\n2026-11-21 05:11:36,141 | INFO    | run=bench-initial weeks 1-300-silver | pipeline.quality.report | DQ report written: /data/bench/incremental/reports/sales_latest.json (status=passed)\n2026-11-21 05:11:52,722 | INFO    | run=bench-initial weeks 1-300-silver | pipeline.silver.sales | silver sales: 4,920,307 in, 3,476,628 valid, 1,443,679 rejected, 0 dupes, years [1989, 1990, 1991, 1992, 1993, 1994, 1995] (74.4s)\n2026-11-21 05:11:52,725 | INFO    | run=bench-initial weeks 1-300-silver | pipeline | stage silver: success in 88.7s\n"
+      },
+      {
+        "label": "initial weeks 1-300: gold",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage gold --run-id bench-initial weeks 1-300-gold",
+        "seconds": 34.92,
+        "peak_pss_mb": 2479.2,
+        "exit_code": 0,
+        "stdout_tail": "Setting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/11/21 05:11:59 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:12:01,714 | INFO    | run=bench-initial weeks 1-300-gold | pipeline | stage gold: start\n2026-11-21 05:12:28,321 | INFO    | run=bench-initial weeks 1-300-gold | pipeline.gold.build | gold: rebuilt dims and fact years [1989, 1990, 1991, 1992, 1993, 1994, 1995] (26.1s)\n2026-11-21 05:12:28,325 | INFO    | run=bench-initial weeks 1-300-gold | pipeline | stage gold: success in 26.6s\n"
+      }
+    ],
+    "delta": [
+      {
+        "label": "delta weeks 301-400: bronze",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage bronze --run-id bench-delta weeks 301-400-bronze",
+        "seconds": 23.15,
+        "peak_pss_mb": 2238.8,
+        "exit_code": 0,
+        "stdout_tail": "Setting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/11/21 05:12:42 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:12:44,399 | INFO    | run=bench-delta weeks 301-400-bronze | pipeline | stage bronze: start\n2026-11-21 05:12:44,460 | INFO    | run=bench-delta weeks 301-400-bronze | pipeline.bronze.ingest | skip /data/bench/incremental/landing/upccer.csv: already ingested as batch affa589f080ab18a\n2026-11-21 05:12:44,464 | INFO    | run=bench-delta weeks 301-400-bronze | pipeline.bronze.ingest | bronze products: no new files in /data/bench/incremental/landing\n2026-11-21 05:12:44,944 | INFO    | run=bench-delta weeks 301-400-bronze | pipeline.bronze.ingest | skip /data/bench/incremental/landing/wcer_weeks_001_300.csv: already ingested as batch c4ba87cc6f86ce05\n2026-11-21 05:13:00,891 | INFO    | run=bench-delta weeks 301-400-bronze | pipeline.bronze.ingest | bronze sales: ingested /data/bench/incremental/landing/wcer_weeks_301_400.csv -> batch cd6ed8f152798f10 (1,682,275 rows, 15.78s)\n2026-11-21 05:13:00,895 | INFO    | run=bench-delta weeks 301-400-bronze | pipeline | stage bronze: success in 16.5s\n"
+      },
+      {
+        "label": "delta weeks 301-400: silver",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage silver --run-id bench-delta weeks 301-400-silver",
+        "seconds": 59.2,
+        "peak_pss_mb": 2644.5,
+        "exit_code": 0,
+        "stdout_tail": "Setting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/11/21 05:13:05 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:13:08,146 | INFO    | run=bench-delta weeks 301-400-silver | pipeline | stage silver: start\n2026-11-21 05:13:08,823 | INFO    | run=bench-delta weeks 301-400-silver | pipeline.silver.products | silver products: no new bronze batches\n2026-11-21 05:13:08,826 | INFO    | run=bench-delta weeks 301-400-silver | pipeline.silver.sales | silver sales: processing 1 new batch(es): ['cd6ed8f152798f10']\n26/11/21 05:13:14 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.\n2026-11-21 05:13:52,843 | INFO    | run=bench-delta weeks 301-400-silver | pipeline.quality.report | DQ report written: /data/bench/incremental/reports/sales_latest.json (status=passed)\n2026-11-21 05:14:00,640 | INFO    | run=bench-delta weeks 301-400-silver | pipeline.silver.sales | silver sales: 1,682,275 in, 1,177,528 valid, 504,747 rejected, 0 dupes, years [1995, 1996, 1997] (51.8s)\n2026-11-21 05:14:00,644 | INFO    | run=bench-delta weeks 301-400-silver | pipeline | stage silver: success in 52.5s\n"
+      },
+      {
+        "label": "delta weeks 301-400: gold",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage gold --run-id bench-delta weeks 301-400-gold",
+        "seconds": 26.58,
+        "peak_pss_mb": 1707.2,
+        "exit_code": 0,
+        "stdout_tail": "Setting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/11/21 05:14:04 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:14:06,727 | INFO    | run=bench-delta weeks 301-400-gold | pipeline | stage gold: start\n2026-11-21 05:14:26,886 | INFO    | run=bench-delta weeks 301-400-gold | pipeline.gold.build | gold: rebuilt dims and fact years [1995, 1996, 1997] (19.7s)\n2026-11-21 05:14:26,890 | INFO    | run=bench-delta weeks 301-400-gold | pipeline | stage gold: success in 20.2s\n"
+      }
+    ],
+    "noop": [
+      {
+        "label": "no new data: bronze",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage bronze --run-id bench-no new data-bronze",
+        "seconds": 6.98,
+        "peak_pss_mb": 355.0,
+        "exit_code": 0,
+        "stdout_tail": "Setting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/11/21 05:14:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:14:33,370 | INFO    | run=bench-no new data-bronze | pipeline | stage bronze: start\n2026-11-21 05:14:33,428 | INFO    | run=bench-no new data-bronze | pipeline.bronze.ingest | skip /data/bench/incremental/landing/upccer.csv: already ingested as batch affa589f080ab18a\n2026-11-21 05:14:33,430 | INFO    | run=bench-no new data-bronze | pipeline.bronze.ingest | bronze products: no new files in /data/bench/incremental/landing\n2026-11-21 05:14:33,753 | INFO    | run=bench-no new data-bronze | pipeline.bronze.ingest | skip /data/bench/incremental/landing/wcer_weeks_001_300.csv: already ingested as batch c4ba87cc6f86ce05\n2026-11-21 05:14:33,882 | INFO    | run=bench-no new data-bronze | pipeline.bronze.ingest | skip /data/bench/incremental/landing/wcer_weeks_301_400.csv: already ingested as batch cd6ed8f152798f10\n2026-11-21 05:14:33,885 | INFO    | run=bench-no new data-bronze | pipeline.bronze.ingest | bronze sales: no new files in /data/bench/incremental/landing\n2026-11-21 05:14:33,887 | INFO    | run=bench-no new data-bronze | pipeline | stage bronze: success in 0.5s\n"
+      },
+      {
+        "label": "no new data: silver",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage silver --run-id bench-no new data-silver",
+        "seconds": 6.78,
+        "peak_pss_mb": 361.8,
+        "exit_code": 0,
+        "stdout_tail": "Setting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/11/21 05:14:38 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:14:40,625 | INFO    | run=bench-no new data-silver | pipeline | stage silver: start\n2026-11-21 05:14:41,066 | INFO    | run=bench-no new data-silver | pipeline.silver.products | silver products: no new bronze batches\n2026-11-21 05:14:41,068 | INFO    | run=bench-no new data-silver | pipeline.silver.sales | silver sales: no new bronze batches\n2026-11-21 05:14:41,069 | INFO    | run=bench-no new data-silver | pipeline | stage silver: success in 0.4s\n"
+      },
+      {
+        "label": "no new data: gold",
+        "cmd": "/home/airflow/.local/bin/python -m pipeline.run --stage gold --run-id bench-no new data-gold",
+        "seconds": 6.16,
+        "peak_pss_mb": 352.6,
+        "exit_code": 0,
+        "stdout_tail": "Setting default log level to \"WARN\".\nTo adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).\n26/11/21 05:14:45 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable\n2026-11-21 05:14:46,728 | INFO    | run=bench-no new data-gold | pipeline | stage gold: start\n2026-11-21 05:14:47,085 | INFO    | run=bench-no new data-gold | pipeline.gold.build | gold: nothing to rebuild\n2026-11-21 05:14:47,087 | INFO    | run=bench-no new data-gold | pipeline | stage gold: success in 0.4s\n"
+      }
+    ],
+    "initial_seconds": 164.32,
+    "delta_seconds": 108.93,
+    "noop_seconds": 19.92
+  },
+  "parity": {
+    "legacy": {
+      "rows": 4654156,
+      "revenue": 251632902.18,
+      "upcs": 486,
+      "stores": 93,
+      "weeks": 366
+    },
+    "silver": {
+      "rows": 4654156,
+      "revenue": 251632901.87,
+      "upcs": 486,
+      "stores": 93,
+      "weeks": 366
+    },
+    "rows_match": true,
+    "revenue_rel_diff": 1.231953372148584e-09
+  }
+}

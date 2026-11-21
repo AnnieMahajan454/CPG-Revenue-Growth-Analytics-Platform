@@ -1,0 +1,130 @@
+{
+  "dataset": "sales",
+  "run_id": "manual_redelivery_weeks_395_400",
+  "status": "passed",
+  "metrics": {
+    "generated_at": "2026-11-21T05:23:50Z",
+    "batches": [
+      "435e6c69c026ae87"
+    ],
+    "rows_in": 97023,
+    "rows_valid": 70176,
+    "rows_rejected": 26847,
+    "duplicates_in_batch": 0,
+    "rows_superseded": 70176,
+    "silver_rows_after_merge": 251308,
+    "duplicate_keys_after_merge": 0,
+    "orphan_rows": 0,
+    "median_gross_margin_pct": 20.32,
+    "years_touched": [
+      1997
+    ]
+  },
+  "rule_violations": {
+    "store_not_null": {
+      "severity": "reject",
+      "reason": "null_store",
+      "count": 0
+    },
+    "upc_not_null": {
+      "severity": "reject",
+      "reason": "null_upc",
+      "count": 0
+    },
+    "week_in_range": {
+      "severity": "reject",
+      "reason": "week_out_of_range",
+      "count": 0
+    },
+    "ok_flag_is_1": {
+      "severity": "reject",
+      "reason": "ok_flag_not_1",
+      "count": 0
+    },
+    "price_positive": {
+      "severity": "reject",
+      "reason": "price_not_positive",
+      "count": 26340
+    },
+    "profit_in_range": {
+      "severity": "reject",
+      "reason": "profit_out_of_range",
+      "count": 507
+    },
+    "qty_at_least_1": {
+      "severity": "reject",
+      "reason": "qty_below_1",
+      "count": 0
+    },
+    "units_non_negative": {
+      "severity": "reject",
+      "reason": "units_negative",
+      "count": 0
+    },
+    "sale_code_known": {
+      "severity": "warn",
+      "reason": "unknown_sale_code",
+      "count": 0
+    },
+    "price_plausible": {
+      "severity": "warn",
+      "reason": "price_above_50",
+      "count": 0
+    }
+  },
+  "reject_reasons": {
+    "profit_out_of_range": 507,
+    "price_not_positive": 26340
+  },
+  "null_counts": {
+    "store_id": 0,
+    "upc": 0,
+    "week": 0,
+    "units_sold": 0,
+    "bundle_price": 0,
+    "gross_margin_pct": 0,
+    "sale_code_raw": 90879
+  },
+  "dataset_checks": [
+    {
+      "name": "min_rows_in_batch",
+      "severity": "error",
+      "passed": true,
+      "observed": 97023,
+      "threshold": 1
+    },
+    {
+      "name": "reject_rate_below_threshold",
+      "severity": "error",
+      "passed": true,
+      "observed": 0.276708,
+      "threshold": 0.4
+    },
+    {
+      "name": "silver_key_unique",
+      "severity": "error",
+      "passed": true,
+      "observed": 0,
+      "threshold": 0
+    },
+    {
+      "name": "orphan_products",
+      "severity": "warn",
+      "passed": true,
+      "observed": 0.0,
+      "threshold": 0.0
+    },
+    {
+      "name": "profit_median_sane",
+      "severity": "warn",
+      "passed": true,
+      "observed": 20.32,
+      "threshold": [
+        5,
+        30
+      ]
+    }
+  ],
+  "failed_error_checks": [],
+  "failed_warning_checks": []
+}

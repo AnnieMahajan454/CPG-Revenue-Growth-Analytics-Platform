@@ -1,0 +1,123 @@
+{
+  "generated_at": "2026-11-21T05:15:24+00:00",
+  "repeat": 5,
+  "with_indexes": {
+    "01_revenue_by_brand_year": {
+      "median_ms": 1684.0,
+      "min_ms": 1466.8,
+      "partitions_scanned": 7,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    },
+    "02_top_products_per_year": {
+      "median_ms": 1249.2,
+      "min_ms": 1083.3,
+      "partitions_scanned": 9,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    },
+    "03_promotion_lift": {
+      "median_ms": 1694.4,
+      "min_ms": 1636.0,
+      "partitions_scanned": 9,
+      "fact_scan_types": [
+        "Bitmap Heap Scan",
+        "Seq Scan"
+      ]
+    },
+    "04_price_band_response": {
+      "median_ms": 14286.5,
+      "min_ms": 13549.1,
+      "partitions_scanned": 9,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    },
+    "05_store_yoy_growth": {
+      "median_ms": 1109.2,
+      "min_ms": 1085.9,
+      "partitions_scanned": 9,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    },
+    "06_holiday_week_effect": {
+      "median_ms": 1047.2,
+      "min_ms": 946.3,
+      "partitions_scanned": 9,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    },
+    "07_product_drilldown": {
+      "median_ms": 1.9,
+      "min_ms": 1.7,
+      "partitions_scanned": 1,
+      "fact_scan_types": [
+        "Bitmap Heap Scan"
+      ]
+    }
+  },
+  "without_secondary_indexes": {
+    "01_revenue_by_brand_year": {
+      "median_ms": 1670.0,
+      "min_ms": 1534.2,
+      "partitions_scanned": 7,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    },
+    "02_top_products_per_year": {
+      "median_ms": 1438.6,
+      "min_ms": 1291.1,
+      "partitions_scanned": 9,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    },
+    "03_promotion_lift": {
+      "median_ms": 1651.9,
+      "min_ms": 1542.8,
+      "partitions_scanned": 9,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    },
+    "04_price_band_response": {
+      "median_ms": 13381.2,
+      "min_ms": 12689.9,
+      "partitions_scanned": 9,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    },
+    "05_store_yoy_growth": {
+      "median_ms": 1145.5,
+      "min_ms": 1042.3,
+      "partitions_scanned": 9,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    },
+    "06_holiday_week_effect": {
+      "median_ms": 1016.9,
+      "min_ms": 962.6,
+      "partitions_scanned": 9,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    },
+    "07_product_drilldown": {
+      "median_ms": 50.0,
+      "min_ms": 45.9,
+      "partitions_scanned": 1,
+      "fact_scan_types": [
+        "Seq Scan"
+      ]
+    }
+  },
+  "fact_rows": 4654156,
+  "fact_partitions": 9
+}
