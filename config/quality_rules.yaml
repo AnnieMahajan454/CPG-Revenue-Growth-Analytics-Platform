@@ -1,0 +1,129 @@
+# Data quality rules for the Silver layer.
+#
+# record_rules are evaluated on every typed row. A failing rule with
+# severity "reject" sends the row to the quarantine table with the rule's
+# reason code; severity "warn" only counts the violation in the DQ report.
+#
+# Supported rule types (compiled to Spark SQL by pipeline/quality/rules.py):
+#   not_null         column
+#   range            column, min and/or max (inclusive)
+#   accepted_values  column, values
+#   expression       expr  (Spark SQL boolean; TRUE = row passes)
+#
+# dataset_checks run after the batch is processed. A failing check with
+# severity "error" fails the pipeline stage (and the Airflow task).
+#
+# Thresholds below come from the original project's data-cleaning analysis
+# (reports/data_cleaning_summary.md): OK=0 is "trash" per the DFF manual,
+# PRICE=0 marks weeks with no movement, PROFIT outside [0, 99] is invalid.
+
+sales:
+  key: [upc, store_id, week]
+
+  record_rules:
+    - name: store_not_null
+      type: not_null
+      column: store_id
+      reason: null_store
+      severity: reject
+    - name: upc_not_null
+      type: not_null
+      column: upc
+      reason: null_upc
+      severity: reject
+    - name: week_in_range
+      type: range
+      column: week
+      min: 1
+      max: 400
+      reason: week_out_of_range
+      severity: reject
+    - name: ok_flag_is_1
+      type: accepted_values
+      column: ok_flag
+      values: [1]
+      reason: ok_flag_not_1
+      severity: reject
+    - name: price_positive
+      type: expression
+      expr: "bundle_price > 0"
+      reason: price_not_positive
+      severity: reject
+    - name: profit_in_range
+      type: range
+      column: gross_margin_pct
+      min: 0
+      max: 99
+      reason: profit_out_of_range
+      severity: reject
+    - name: qty_at_least_1
+      type: range
+      column: bundle_qty
+      min: 1
+      reason: qty_below_1
+      severity: reject
+    - name: units_non_negative
+      type: range
+      column: units_sold
+      min: 0
+      reason: units_negative
+      severity: reject
+    - name: sale_code_known
+      type: expression
+      expr: "sale_code_raw IS NULL OR sale_code_raw IN ('B','C','S','G','L')"
+      reason: unknown_sale_code
+      severity: warn
+    - name: price_plausible
+      type: expression
+      expr: "bundle_price IS NULL OR bundle_price <= 50"
+      reason: price_above_50
+      severity: warn
+
+  dataset_checks:
+    - name: min_rows_in_batch
+      type: min_rows
+      value: 1
+      severity: error
+    - name: reject_rate_below_threshold
+      # Historical reject rate is ~29.5% (mostly zero-movement weeks). A jump
+      # well above that signals a broken feed rather than normal data.
+      type: max_reject_rate
+      value: 0.40
+      severity: error
+    - name: silver_key_unique
+      type: unique_key
+      severity: error
+    - name: orphan_products
+      # Sales rows whose UPC is missing from the product master.
+      type: max_orphan_rate
+      value: 0.0
+      severity: warn
+    - name: profit_median_sane
+      # Sanity range for DFF retail gross margin (cereals median ~ 13-17%).
+      type: median_between
+      column: gross_margin_pct
+      min: 5
+      max: 30
+      severity: warn
+
+products:
+  key: [upc]
+  record_rules:
+    - name: upc_not_null
+      type: not_null
+      column: upc
+      reason: null_upc
+      severity: reject
+    - name: descrip_not_null
+      type: not_null
+      column: descrip
+      reason: null_description
+      severity: warn
+  dataset_checks:
+    - name: product_key_unique
+      type: unique_key
+      severity: error
+    - name: min_products
+      type: min_rows
+      value: 1
+      severity: error

@@ -1,0 +1,12 @@
+# Data engineering pipeline (Bronze/Silver/Gold, warehouse load, Airflow DAG).
+# Installed on top of the Airflow image in docker/Dockerfile, which already
+# provides pandas, pyarrow, psycopg2 and fsspec at versions Airflow supports.
+# For a local (non-Docker) install use requirements-dev.txt instead.
+pyspark==3.5.3
+PyYAML>=6.0
+psutil>=5.9
+pytest>=8.0
+scipy>=1.11          # used by src/simulation.py (re-used analytics code)
+# Optional AWS integration (S3 lake via fsspec, boto3 for Glue/S3 scripts)
+s3fs>=2024.2.0
+boto3>=1.34

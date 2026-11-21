@@ -1,0 +1,55 @@
+# Pipeline configuration.
+#
+# Values of the form ${VAR:-default} are resolved from environment variables at
+# load time (see pipeline/config.py), so the same file works for local runs,
+# Docker/Airflow and AWS. Never put credentials in this file; they come from
+# the environment (.env locally, Airflow connections / Secrets Manager on AWS).
+
+storage:
+  # Root of the data lake. Local path (default) or s3a://bucket/prefix on AWS.
+  lake_root: ${LAKE_ROOT:-data/lake}
+  # Where new source files are dropped for ingestion (batch "landing zone").
+  landing_dir: ${LANDING_DIR:-data/landing}
+  # Data quality reports are written here (one JSON + one Markdown per run).
+  reports_dir: ${DQ_REPORTS_DIR:-reports/data_quality}
+
+sources:
+  # Weekly UPC x store movement file (Dominick's wcer.csv). CSV or Parquet.
+  sales:
+    patterns: ["wcer*.csv", "wcer*.parquet"]
+  # UPC product master (Dominick's upccer.csv). Latin-1 encoded.
+  products:
+    patterns: ["upccer*.csv", "upccer*.parquet"]
+    encoding: latin1
+
+spark:
+  app_name: cpg-data-platform
+  master: ${SPARK_MASTER:-local[*]}
+  driver_memory: ${SPARK_DRIVER_MEMORY:-3g}
+  # 6.6M rows fit comfortably in a handful of partitions on one machine; the
+  # Spark default of 200 creates hundreds of tiny tasks and files.
+  shuffle_partitions: ${SPARK_SHUFFLE_PARTITIONS:-16}
+
+silver:
+  # Silver/Gold sales tables are partitioned by calendar year (9 partitions for
+  # 1989-1997). Incremental runs rewrite only the years touched by new batches.
+  partition_column: year
+
+warehouse:
+  host: ${POSTGRES_HOST:-localhost}
+  port: ${POSTGRES_PORT:-5432}
+  database: ${POSTGRES_DB:-cpg_dw}
+  user: ${POSTGRES_USER:-cpg}
+  password: ${POSTGRES_PASSWORD:-}
+  # Rows per COPY chunk when streaming Parquet into PostgreSQL.
+  copy_batch_rows: 250000
+  # swap = COPY into a bare table, index once, ATTACH PARTITION (default)
+  # truncate = TRUNCATE the live partition and COPY into it
+  # Measured comparison: docs/05_benchmarks.md
+  load_strategy: ${WAREHOUSE_LOAD_STRATEGY:-swap}
+
+aws:
+  enabled: ${AWS_ENABLED:-false}
+  region: ${AWS_REGION:-us-east-1}
+  # Optional: an S3-compatible endpoint (e.g. MinIO) for local testing.
+  s3_endpoint: ${S3_ENDPOINT:-}

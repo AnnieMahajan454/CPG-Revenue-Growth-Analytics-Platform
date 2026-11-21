@@ -1,0 +1,10 @@
+# Local (non-Docker) install of the data platform + original analytics layer.
+# PySpark needs Java 17. On native Windows Spark also needs winutils (HADOOP_HOME),
+# so Docker is the recommended way to run the pipeline there.
+-r requirements.txt
+pyspark==3.5.3
+PyYAML>=6.0
+fsspec>=2024.2.0
+psycopg2-binary>=2.9
+psutil>=5.9
+pytest>=8.0
